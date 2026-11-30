@@ -22,7 +22,7 @@ python3Packages.buildPythonApplication {
   pythonImportsCheck = [ "canvas_cli" ];
 
   meta = {
-    description = "CLI for a student's own Canvas LMS work";
+    description = "Command-line client for students on Canvas LMS: hand-ins, deadlines, outcome standing and feedback";
     longDescription = ''
       canvas creates proof-of-work assignments with outcome rubrics in a
       personal course and hands files in, shows the standing on each learning

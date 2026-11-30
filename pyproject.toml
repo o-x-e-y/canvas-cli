@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "canvas-cli"
 version = "0.1.0"
-description = "CLI for a student's own Canvas LMS work: proof-of-work assignments, outcome standing and new feedback"
+description = "Command-line client for students on Canvas LMS: hand-ins, deadlines, outcome standing and feedback"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }

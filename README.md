@@ -1,9 +1,16 @@
 # canvas-cli
 
-A command-line tool for a student's own work on Canvas LMS: create assignments
-as proof of work in a course you teach (such as a personal course), attach
-rubrics, hand documents in, and keep track of your
-standing per outcome, deadlines, announcements and new feedback.
+**Canvas, from your terminal.** `canvas` is a command-line client for students
+on Canvas LMS. Hand in a PDF, a link or text with one command. See what's due
+this week and what's past due and still missing, even when a teacher has
+reused an old assignment. Check your current score on every learning outcome.
+Get a desktop notification when a teacher comments on or grades your work. In
+outcome-based programmes, where you prove competences with a portfolio, it can
+also run that portfolio in a course of your own. One command creates the
+assignment, builds its rubric from the outcomes the work covers, files it in
+the right module and hands your document in. It works with any Canvas instance
+and only needs a personal access token. Output is plain text, so it fits into
+scripts and AI assistants.
 
 | command | |
 |---|---|
