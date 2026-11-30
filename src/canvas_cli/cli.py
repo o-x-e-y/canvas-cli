@@ -1,7 +1,7 @@
 import argparse
 import sys
 
-from canvas_cli import announcements, assignment, courses, deadlines, feedback, outcomes
+from canvas_cli import announcements, assignment, courses, deadlines, feedback, outcomes, rubric
 from canvas_cli.api import Error
 
 
@@ -97,6 +97,50 @@ def parser():
     delete.add_argument("assignment", metavar="ID_OR_NAME")
     delete.add_argument("-y", "--yes", action="store_true", help="delete without asking")
     delete.set_defaults(run=assignment.run_delete)
+
+    rubrics = commands.add_parser(
+        "rubric",
+        help="show or change the rubric on an existing assignment",
+        description="Show an assignment's rubric: its criteria with their outcomes, the other "
+        "assignments that use it, and whether a submission is assessed with it. With an action, "
+        "change it: a rubric that other assignments share is never edited; the assignment gets "
+        "its own copy instead. Removing or replacing criteria that a submission is assessed "
+        "with asks first, unless given --yes. No rubric is ever deleted from the course.",
+    )
+    add_course(rubrics, COURSE_HELP)
+    which = rubrics.add_mutually_exclusive_group(required=True)
+    which.add_argument("--name", help="the assignment's exact name")
+    which.add_argument("--id", type=int, help="the assignment's id, the number in its URL")
+    action = rubrics.add_mutually_exclusive_group()
+    action.add_argument(
+        "--add",
+        metavar="OUTCOMES",
+        help="comma-separated learning outcomes by title or id, one new criterion each, "
+        "e.g. PS-2; the existing criteria stay as they are",
+    )
+    action.add_argument(
+        "--remove",
+        metavar="CRITERIA",
+        help="comma-separated criteria to remove, by title or outcome id",
+    )
+    action.add_argument(
+        "--set",
+        metavar="RUBRIC",
+        help="replace the rubric: the title of one of the course's rubrics, or "
+        "comma-separated learning outcomes as for --add",
+    )
+    action.add_argument(
+        "--detach",
+        action="store_true",
+        help="take the rubric off the assignment; it stays in the course",
+    )
+    rubrics.add_argument(
+        "-y",
+        "--yes",
+        action="store_true",
+        help="remove or replace assessed criteria without asking",
+    )
+    rubrics.set_defaults(run=rubric.run)
 
     standing = commands.add_parser(
         "outcomes",

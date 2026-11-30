@@ -57,10 +57,15 @@ def from_editor(args):
     args.desc = desc.strip()
 
 
-def rubric_criteria(course, wanted):
-    outcomes = {}
-    for link in get_all(f"{course.url}/outcome_group_links", outcome_style="full", per_page=100):
-        outcomes[link["outcome"]["id"]] = link["outcome"]
+def course_outcomes(course):
+    links = get_all(f"{course.url}/outcome_group_links", outcome_style="full", per_page=100)
+    return {link["outcome"]["id"]: link["outcome"] for link in links}
+
+
+def rubric_criteria(
+    course, wanted, hint=" --rubric also takes the title of one of the course's rubrics."
+):
+    outcomes = course_outcomes(course)
     by_title = {}
     for outcome in outcomes.values():
         by_title.setdefault(outcome["title"].strip(), []).append(outcome)
@@ -79,10 +84,7 @@ def rubric_criteria(course, wanted):
         else:
             problems.append(f"{title} is not an outcome in {course.name}")
     if problems:
-        raise Error(
-            "Unknown outcome(s): " + "; ".join(problems) + ". --rubric also takes the title of "
-            "one of the course's rubrics."
-        )
+        raise Error("Unknown outcome(s): " + "; ".join(problems) + "." + hint)
 
     criteria = {}
     for i, outcome in enumerate(chosen):
@@ -95,6 +97,15 @@ def rubric_criteria(course, wanted):
             "ratings": {str(j): r for j, r in enumerate(outcome["ratings"])},
         }
     return criteria
+
+
+def grading_association(assignment_id):
+    return {
+        "association_type": "Assignment",
+        "association_id": assignment_id,
+        "purpose": "grading",
+        "use_for_grading": False,
+    }
 
 
 def existing_rubric(course, title):
@@ -117,6 +128,29 @@ def find_assignment(course, name):
             "Delete or rename the extras first."
         )
     return matches[0] if matches else None
+
+
+def assignment_by(course, id, name):
+    if id is not None:
+        try:
+            return get(f"{course.url}/assignments/{id}")
+        except Error as error:
+            if not str(error).startswith("Not found"):
+                raise
+            raise Error(f"{course.name} has no assignment with id {id}.") from None
+    assignment = find_assignment(course, name)
+    if not assignment:
+        names = "\n  ".join(a["name"] for a in get_all(f"{course.url}/assignments", per_page=100))
+        raise Error(f'{course.name} has no assignment named "{name}". Its assignments:\n  {names}')
+    return assignment
+
+
+def confirm(yes, question, without_terminal):
+    if yes:
+        return True
+    if not sys.stdin.isatty():
+        raise Error(without_terminal)
+    return input(f"{question} [y/N] ").strip().lower() in ("y", "yes")
 
 
 def files(docs):
@@ -178,13 +212,13 @@ def run_delete(args):
         if not assignment:
             raise Error(f'{course.name} has no assignment named "{wanted}".')
     label = f'"{assignment["name"]}" (id: {assignment["id"]}) from {course.label}'
-    if not args.yes:
-        if not sys.stdin.isatty():
-            raise Error(f"Pass --yes to delete {label} without asking.")
-        answer = input(f"Delete {label}, with any submissions on it? [y/N] ")
-        if answer.strip().lower() not in ("y", "yes"):
-            print("Nothing deleted.")
-            return
+    if not confirm(
+        args.yes,
+        f"Delete {label}, with any submissions on it?",
+        f"Pass --yes to delete {label} without asking.",
+    ):
+        print("Nothing deleted.")
+        return
     delete(f"{course.url}/assignments/{assignment['id']}")
     print(f"Deleted {label}. Restore it at {base_url()}{course.url}/undelete")
 
@@ -195,20 +229,7 @@ SUBMISSION_TYPES = {"doc": "online_upload", "url": "online_url", "text": "online
 def run_hand_in(args):
     docs = files(args.doc or [])
     course = resolve(args.course, "hand-in")
-    if args.id is not None:
-        try:
-            assignment = get(f"{course.url}/assignments/{args.id}")
-        except Error as error:
-            if not str(error).startswith("Not found"):
-                raise
-            raise Error(f"{course.name} has no assignment with id {args.id}.") from None
-    else:
-        assignment = find_assignment(course, args.name)
-    if not assignment:
-        names = "\n  ".join(a["name"] for a in get_all(f"{course.url}/assignments", per_page=100))
-        raise Error(
-            f'{course.name} has no assignment named "{args.name}". Its assignments:\n  {names}'
-        )
+    assignment = assignment_by(course, args.id, args.name)
     name = assignment["name"]
     kind = "doc" if docs else "url" if args.url else "text"
     if SUBMISSION_TYPES[kind] not in assignment["submission_types"]:
@@ -279,12 +300,7 @@ def run(args):
             post(f"{course.url}/modules/{module['id']}/items", {"module_item": item})
             print("Added to module.")
 
-    association = {
-        "association_type": "Assignment",
-        "association_id": assignment_id,
-        "purpose": "grading",
-        "use_for_grading": False,
-    }
+    association = grading_association(assignment_id)
     if (rubric or criteria) and assignment.get("rubric"):
         print("The assignment already has a rubric; leaving it as is.")
     elif rubric:
