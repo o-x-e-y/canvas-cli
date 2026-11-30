@@ -74,7 +74,10 @@ def test_courses_lists_nicknames_terms_and_roles(canvas, capsys):
     assert lines[1].startswith("personal  7   Jane Doe personal course")
     assert lines[1].endswith("teacher, student")
     assert "ended 2026-08-" in lines[2] and lines[2].startswith("          13")
-    assert lines[-1] == "Defaults: assignment → personal, outcomes → personal, delete → personal"
+    assert (
+        lines[-1]
+        == "Defaults: assignment → personal, outcomes → personal, delete → personal, rubric → personal"
+    )
 
 
 def test_modules_marks_where_new_assignments_go(canvas, capsys):

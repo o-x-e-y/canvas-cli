@@ -10,6 +10,7 @@ standing per outcome, deadlines, announcements and new feedback.
 | `canvas assignment --name <n> [--desc <html>] [--rubric <rubric or outcomes>] [--doc <file>]... [--publish] [--indent N] [--after <header>]` | create an assignment, or continue the one with that name, and optionally hand files in |
 | `canvas hand-in (--name <n> \| --id <id>) (--doc <file>... \| --url <url> \| --text <html>)` | hand in to an existing assignment |
 | `canvas delete <id or name> [--yes]` | delete an assignment; asks first |
+| `canvas rubric (--name <n> \| --id <id>) [--add <outcomes> \| --remove <criteria> \| --set <rubric or outcomes> \| --detach] [--yes]` | show an assignment's rubric, or change it; a shared rubric is never edited, and removing assessed criteria asks first |
 | `canvas outcomes` | the current score on each learning outcome, the assessed work behind it, and work that claims an outcome but is not assessed yet |
 | `canvas feedback [--notify]` | comments and assessments on your submissions that are new since the last run |
 | `canvas deadlines [--days N]` | what is due soon, and what is past due and missing; a hand-in from before the assignment was last edited, ahead of its due date, doesn't count |
@@ -57,7 +58,8 @@ so and passes on its message.
 `--rubric` takes the title of a rubric the course already has, which is
 attached as it is, or a list of the course's learning outcomes by title or id,
 which becomes a new rubric with one criterion per outcome. Outcomes have to be
-imported into the course first.
+imported into the course first. An assignment that already has a rubric keeps
+it; `canvas rubric` changes it.
 
 ## Install
 

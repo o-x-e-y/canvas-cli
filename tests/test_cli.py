@@ -26,6 +26,8 @@ def test_help_lists_every_command(capsys):
         ["hand-in", "--course", "CMK", "--doc", "/x"],
         ["hand-in", "--course", "CMK", "--id", "x", "--doc", "/x"],
         ["delete", "12", "--name", "Plan"],
+        ["rubric", "--id", "11", "--add", "PS-2", "--detach"],
+        ["rubric", "--add", "PS-2"],
     ],
 )
 def test_options_are_checked_by_the_parser(argv, canvas):

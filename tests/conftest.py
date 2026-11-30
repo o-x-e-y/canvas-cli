@@ -31,7 +31,12 @@ COURSE = f"{API}/courses/7"
 MODULE = {"id": 70, "name": "Semester 3"}
 SETTINGS = {
     "courses": {"personal": {"id": 7, "indent": 1}, "general": {"id": 21}},
-    "defaults": {"assignment": "personal", "outcomes": "personal", "delete": "personal"},
+    "defaults": {
+        "assignment": "personal",
+        "outcomes": "personal",
+        "delete": "personal",
+        "rubric": "personal",
+    },
 }
 
 
