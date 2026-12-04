@@ -19,7 +19,7 @@ scripts and AI assistants.
 | `canvas delete <id or name> [--yes]` | delete an assignment; asks first |
 | `canvas rubric (--name <n> \| --id <id>) [--add <outcomes> \| --remove <criteria> \| --set <rubric or outcomes> \| --detach] [--yes]` | show an assignment's rubric, or change it; a shared rubric is never edited, and removing assessed criteria asks first |
 | `canvas outcomes` | the current score on each learning outcome, the assessed work behind it, and work that claims an outcome but is not assessed yet |
-| `canvas feedback [--notify]` | comments and assessments on your submissions that are new since the last run |
+| `canvas feedback [--mark-read]` | comments and assessments on your submissions that you haven't marked as read |
 | `canvas deadlines [--days N]` | what is due soon, and what is past due and missing; a hand-in from before the assignment was last edited, ahead of its due date, doesn't count |
 | `canvas done <id or name>` | mark an assignment done in your Canvas planner, so `deadlines` counts it as handed in |
 | `canvas announcements [--days N] [--unread]` | recent announcements as text |
@@ -84,6 +84,5 @@ programs.canvas = {
   apiKeyFile = "/run/secrets/canvas-api-key";
   courses.personal = { id = 12345; indent = 1; };
   defaults.assignment = "personal";
-  feedback.enable = true; # hourly desktop notification
 };
 ```

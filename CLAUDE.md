@@ -15,10 +15,10 @@ change their text there when a subcommand, flag or output changes.
 | `assignment.py` | `assignment` (create or continue, rubric, module, publish, submit), `hand-in`, `delete` |
 | `rubric.py` | `rubric`: show an assignment's rubric, add, remove or replace criteria, detach it |
 | `outcomes.py` | `outcomes`: outcome rollups, results, and unassessed rubric claims |
-| `feedback.py` | `feedback`: new comments and assessments, state in `$XDG_STATE_HOME/canvas-feedback.json` |
+| `feedback.py` | `feedback`: unread comments and assessments, what is read in `$XDG_STATE_HOME/canvas-feedback.json` |
 | `deadlines.py` | `deadlines`: planner items and missing submissions, and which hand-ins still count; `done` |
 | `announcements.py` | `announcements`: recent announcements, HTML to text; `mark-read` |
-| `nix/hm-module.nix` | writes `~/.config/canvas/settings.json` and the feedback timer |
+| `nix/hm-module.nix` | writes `~/.config/canvas/settings.json` |
 
 ## Working on it
 

@@ -94,16 +94,6 @@ in
         without one needs `-c`.
       '';
     };
-
-    feedback = {
-      enable = lib.mkEnableOption "a desktop notification for new feedback on your submissions";
-
-      interval = lib.mkOption {
-        type = lib.types.str;
-        default = "hourly";
-        description = "How often to check, as a systemd OnCalendar expression.";
-      };
-    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -117,23 +107,5 @@ in
       }
       // lib.optionalAttrs (cfg.editor != null) { inherit (cfg) editor; }
     );
-
-    systemd.user.services.canvas-feedback = lib.mkIf cfg.feedback.enable {
-      Unit.Description = "Notify about new feedback on Canvas submissions";
-      Service = {
-        Type = "oneshot";
-        Environment = "PATH=${pkgs.libnotify}/bin";
-        ExecStart = "${lib.getExe cfg.package} feedback --notify";
-      };
-    };
-
-    systemd.user.timers.canvas-feedback = lib.mkIf cfg.feedback.enable {
-      Unit.Description = "Check Canvas for new feedback";
-      Timer = {
-        OnCalendar = cfg.feedback.interval;
-        Persistent = true;
-      };
-      Install.WantedBy = [ "timers.target" ];
-    };
   };
 }

@@ -1,6 +1,5 @@
 import json
 import os
-import subprocess
 from pathlib import Path
 
 from canvas_cli.api import get, get_all
@@ -67,27 +66,19 @@ def run(args):
     else:
         courses = current_courses(enrollment_type="student")
     if not courses:
-        # Saving the state now would forget everything seen so far
         print("No running courses.")
         return
     print_courses([label(c["id"], c["name"]) for c in courses])
-    seen = set(json.loads(STATE_PATH.read_text())) if STATE_PATH.exists() else None
+    read = set(json.loads(STATE_PATH.read_text())) if STATE_PATH.exists() else set()
     items = list(feedback(get("/users/self")["id"], courses))
+    unread = [(key, title, body) for key, title, body in items if key not in read]
 
-    if seen is None:
-        print(f"First run: recorded {len(items)} existing items; later runs report what is new.")
-    else:
-        new = [(key, title, body) for key, title, body in items if key not in seen]
-        if not new:
-            print("No new feedback.")
-        for _, title, body in new:
-            print(f"{title}\n{body}\n")
-            if args.notify:
-                subprocess.run(["notify-send", "--app-name=Canvas", title, body], check=False)
-
-    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    keys = {key for key, _, _ in items}
-    if args.course and seen:
-        # Only one course was checked; keep what the others have seen
-        keys |= seen
-    STATE_PATH.write_text(json.dumps(sorted(keys)))
+    if not unread:
+        print("No unread feedback.")
+        return
+    for _, title, body in unread:
+        print(f"{title}\n{body}\n")
+    if args.mark_read:
+        STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        STATE_PATH.write_text(json.dumps(sorted(read | {key for key, _, _ in unread})))
+        print(f"Marked {len(unread)} as read.")

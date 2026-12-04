@@ -20,7 +20,7 @@ def parser():
     root = argparse.ArgumentParser(
         prog="canvas",
         description="Your own work on Canvas: proof-of-work assignments, hand-ins, your "
-        "standing per learning outcome, deadlines, announcements and new feedback. "
+        "standing per learning outcome, deadlines, announcements and feedback. "
         "Settings live in ~/.config/canvas/settings.json; -c picks a course, and without it "
         "a command uses its default from the settings.",
     )
@@ -155,13 +155,13 @@ def parser():
 
     news = commands.add_parser(
         "feedback",
-        help="feedback on your submissions that is new since the last run",
-        description="Print feedback on your submissions that is new since the last run: "
+        help="feedback on your submissions that you haven't marked as read",
+        description="Print feedback on your submissions that you haven't marked as read: "
         "comments from others and assessments, in every course that is still running, or "
-        "only the one -c names.",
+        "only the one -c names. What is read is kept locally, not on Canvas.",
     )
     add_course(news, COURSE_HELP)
-    news.add_argument("--notify", action="store_true", help="also show each one as a notification")
+    news.add_argument("--mark-read", action="store_true", help="mark what is printed as read")
     news.set_defaults(run=feedback.run)
 
     due = commands.add_parser(
