@@ -43,8 +43,14 @@ def serve(canvas, *submissions):
     canvas.get(f"{API}/courses/21/students/submissions", json=list(submissions))
 
 
-def comment(id, text, author_id=2):
-    return {"id": id, "author_id": author_id, "author_name": "Teacher", "comment": text}
+def comment(id, text, author_id=2, created_at="2026-10-01T10:00:00Z"):
+    return {
+        "id": id,
+        "author_id": author_id,
+        "author_name": "Teacher",
+        "comment": text,
+        "created_at": created_at,
+    }
 
 
 def test_prints_unread_comments_and_assessments(canvas, state, capsys):
@@ -90,6 +96,80 @@ def test_mark_read_marks_what_it_prints(canvas, state, capsys):
     assert "Teacher: Nice\n\nMarked 1 as read.\n" in out
     assert out.endswith("No unread feedback.\n")
     assert json.loads(state.read_text()) == ["comment:1", "comment:9"]
+
+
+def test_last_n_shows_read_and_unread_oldest_first(canvas, state, capsys):
+    state.write_text(json.dumps(["comment:2"]))
+    comments = [
+        comment(1, "First", created_at="2026-10-01T10:00:00Z"),
+        comment(3, "Third", created_at="2026-10-03T10:00:00Z"),
+        comment(2, "Second", created_at="2026-10-02T10:00:00Z"),
+    ]
+    serve(canvas, submission(submission_comments=comments))
+
+    run("feedback", "-2")
+
+    assert capsys.readouterr().out == (
+        "Course: general (CMK)\n\n"
+        "CMK: Plan\nTeacher: Second\n\n"
+        "CMK: Plan  (unread)\nTeacher: Third\n\n"
+    )
+    assert json.loads(state.read_text()) == ["comment:2"]
+
+
+def test_last_n_with_mark_read_marks_the_unread_ones_shown(canvas, state, capsys):
+    state.write_text(json.dumps(["comment:2"]))
+    comments = [
+        comment(1, "First", created_at="2026-10-01T10:00:00Z"),
+        comment(2, "Second", created_at="2026-10-02T10:00:00Z"),
+        comment(3, "Third", created_at="2026-10-03T10:00:00Z"),
+    ]
+    serve(canvas, submission(submission_comments=comments))
+
+    run("feedback", "-2", "--mark-read")
+
+    assert capsys.readouterr().out.endswith("Marked 1 as read.\n")
+    assert json.loads(state.read_text()) == ["comment:2", "comment:3"]
+
+
+@pytest.mark.parametrize(
+    ("argv", "shown"),
+    [
+        (["--read"], ["Second"]),
+        (["--unread"], ["First", "Third"]),
+        (["--unread", "-1"], ["Third"]),
+    ],
+)
+def test_read_and_unread_pick_one_kind(canvas, state, capsys, argv, shown):
+    state.write_text(json.dumps(["comment:2"]))
+    comments = [
+        comment(1, "First", created_at="2026-10-01T10:00:00Z"),
+        comment(2, "Second", created_at="2026-10-02T10:00:00Z"),
+        comment(3, "Third", created_at="2026-10-03T10:00:00Z"),
+    ]
+    serve(canvas, submission(submission_comments=comments))
+
+    run("feedback", *argv)
+
+    out = capsys.readouterr().out
+    assert "(unread)" not in out
+    assert [
+        line.removeprefix("Teacher: ") for line in out.splitlines() if "Teacher" in line
+    ] == shown
+
+
+def test_says_which_kind_there_is_none_of(canvas, state, capsys):
+    serve(canvas, submission(submission_comments=[comment(1, "Nice")]))
+
+    run("feedback", "--read")
+
+    assert capsys.readouterr().out.endswith("\nNo read feedback.\n")
+
+
+def test_a_count_needs_its_dash(capsys):
+    with pytest.raises(SystemExit):
+        run("feedback", "5")
+    assert "not a count like -5: 5" in capsys.readouterr().err
 
 
 def test_unrated_criterion_keeps_its_rating_id_but_has_no_points():

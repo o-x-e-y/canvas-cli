@@ -40,7 +40,8 @@ SCENARIOS = {
 
 FIELDS = {
     *("alignments", "assignment", "author_id", "author_name", "comment", "comments", "content_id"),
-    *("context_code", "context_name", "course", "course_id", "deleted_at", "description"),
+    *("context_code", "context_name", "course", "course_id", "created_at", "deleted_at"),
+    *("description",),
     *("due_at", "end_at", "enrollments", "excused", "grade", "graded", "graded_at", "hidden"),
     *("html_url", "id", "indent", "items", "late", "learning_outcome", "linked", "links"),
     *("marked_complete", "mastery_points", "message", "missing", "name", "outcome", "outcome_id"),

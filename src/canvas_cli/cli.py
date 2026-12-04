@@ -1,4 +1,5 @@
 import argparse
+import re
 import sys
 
 from canvas_cli import announcements, assignment, courses, deadlines, feedback, outcomes, rubric
@@ -14,6 +15,13 @@ def add_course(parser, help):
 
 
 COURSE_HELP = "a nickname from the settings, a course id, or the course's full name"
+
+
+def count(arg):
+    # argparse reads -5 as a positional, since no option looks like a negative number
+    if not re.fullmatch(r"-[1-9]\d*", arg):
+        raise argparse.ArgumentTypeError(f"not a count like -5: {arg}")
+    return int(arg[1:])
 
 
 def parser():
@@ -158,9 +166,22 @@ def parser():
         help="feedback on your submissions that you haven't marked as read",
         description="Print feedback on your submissions that you haven't marked as read: "
         "comments from others and assessments, in every course that is still running, or "
-        "only the one -c names. What is read is kept locally, not on Canvas.",
+        "only the one -c names, oldest first. With -N, the last N, read or not, with the "
+        "unread ones marked. What is read is kept locally, not on Canvas.",
     )
     add_course(news, COURSE_HELP)
+    news.add_argument(
+        "last",
+        nargs="?",
+        type=count,
+        metavar="-N",
+        help="only the last N; read or not, unless --read or --unread says which",
+    )
+    which = news.add_mutually_exclusive_group()
+    which.add_argument("--read", action="store_true", help="only feedback marked as read")
+    which.add_argument(
+        "--unread", action="store_true", help="only unread feedback, the default without -N"
+    )
     news.add_argument("--mark-read", action="store_true", help="mark what is printed as read")
     news.set_defaults(run=feedback.run)
 

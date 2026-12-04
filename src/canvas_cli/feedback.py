@@ -48,12 +48,14 @@ def feedback(me, courses):
                 if comment["author_id"] != me:
                     yield (
                         f"comment:{comment['id']}",
+                        comment["created_at"],
                         title,
                         f"{comment['author_name']}: {comment['comment']}",
                     )
             if submission["graded_at"]:
                 yield (
                     f"assessed:{submission['id']}:{submission['graded_at']}",
+                    submission["graded_at"],
                     title,
                     "Assessed\n" + assessment(submission),
                 )
@@ -70,15 +72,20 @@ def run(args):
         return
     print_courses([label(c["id"], c["name"]) for c in courses])
     read = set(json.loads(STATE_PATH.read_text())) if STATE_PATH.exists() else set()
-    items = list(feedback(get("/users/self")["id"], courses))
-    unread = [(key, title, body) for key, title, body in items if key not in read]
+    items = sorted(feedback(get("/users/self")["id"], courses), key=lambda item: item[1])
 
-    if not unread:
-        print("No unread feedback.")
+    which = "read" if args.read else "unread" if args.unread or not args.last else None
+    shown = [item for item in items if which is None or (item[0] in read) == (which == "read")]
+    if args.last:
+        shown = shown[-args.last :]
+    if not shown:
+        print(f"No {which} feedback." if which else "No feedback.")
         return
-    for _, title, body in unread:
-        print(f"{title}\n{body}\n")
-    if args.mark_read:
+    for key, _, title, body in shown:
+        unread = "  (unread)" if which is None and key not in read else ""
+        print(f"{title}{unread}\n{body}\n")
+    marked = {key for key, *_ in shown} - read
+    if args.mark_read and marked:
         STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-        STATE_PATH.write_text(json.dumps(sorted(read | {key for key, _, _ in unread})))
-        print(f"Marked {len(unread)} as read.")
+        STATE_PATH.write_text(json.dumps(sorted(read | marked)))
+        print(f"Marked {len(marked)} as read.")
